@@ -37,8 +37,11 @@ public class SecurityConfig {
             throws Exception {
 
         http
+            .csrf(csrf -> csrf
+                .ignoringRequestMatchers("/api/**")
+            )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/login", "/css/*", "/js/*").permitAll()
+                .requestMatchers("/login", "/css/", "/js/").permitAll()
                 .anyRequest().authenticated()
             )
             .formLogin(form -> form
