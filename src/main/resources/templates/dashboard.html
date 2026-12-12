@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Network Monitoring</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f172a;
+            color: white;
+            padding: 24px 35px;
+        }
+
+        header h1 { font-size: 26px; }
+
+        header p {
+            margin-top: 8px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            padding: 30px;
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .status {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 5px solid #16a34a;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .monitor-info {
+            margin-top: 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h3 {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .card h2 {
+            margin-top: 15px;
+            font-size: 30px;
+        }
+
+        .section {
+            background: white;
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .section h2 { margin-bottom: 18px; }
+
+        .section-subtitle {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .device-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .filter-control {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+            width: 100%;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 9px 13px;
+            cursor: pointer;
+            color: white;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .add-button {
+            background: #2563eb;
+            padding: 12px 22px;
+            font-size: 15px;
+            font-weight: bold;
+            margin-top: 22px;
+        }
+
+        .check-button {
+            background: #0f766e;
+            padding: 11px 18px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .edit-button { background: #2563eb; }
+        .details-button { background: #475569; }
+        .delete-button { background: #dc2626; }
+        .clear-button { background: #64748b; }
+
+        #message {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px #00000010;
+            border: 1px solid #e2e8f0;
+        }
+
+        .chart-card h3 { margin-bottom: 8px; }
+
+        .chart-description {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .bar-item { margin-bottom: 20px; }
+
+        .bar-heading {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .bar-background {
+            width: 100%;
+            height: 13px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .online-fill { background: #16a34a; }
+        .offline-fill { background: #dc2626; }
+        .router-fill { background: #2563eb; }
+        .switch-fill { background: #0d9488; }
+        .firewall-fill { background: #9333ea; }
+        .ap-fill { background: #ea580c; }
+
+        .chart-empty {
+            color: #64748b;
+            font-size: 13px;
+            padding: 10px 0;
+        }
+
+        .table-container { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .online {
+            color: #16a34a;
+            font-weight: bold;
+        }
+
+        .offline {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        /* Alarm History */
+
+        .alarm-table { min-width: 750px; }
+
+        .severity {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .severity-major {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .severity-recovery {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .alarm-empty {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        .alarm-info {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            inset: 0;
+            background: #00000080;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h2 { margin-bottom: 20px; }
+        .modal-actions { margin-top: 20px; }
+        .close-button { background: #64748b; }
+
+        .detail-item {
+            margin: 14px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .detail-item strong {
+            display: inline-block;
+            width: 145px;
+        }
+
+        @media (max-width: 900px) {
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            .charts-grid { grid-template-columns: 1fr; }
+            .filters { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .device-form { grid-template-columns: 1fr; }
+            .container { padding: 15px; }
+
+            .section {
+                padding: 18px;
+                overflow-x: auto;
+            }
+
+            .filters { grid-template-columns: 1fr; }
+            header { padding: 20px; }
+            header h1 { font-size: 21px; }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .card { padding: 16px; }
+            .card h2 { font-size: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Campus Network Monitoring System</h1>
+    <p>Centralized Network Monitoring Dashboard</p>
+</header>
+
+<div class="container">
+
+    <div class="status">
+        <h3>Network Overview</h3>
+        <p>Welcome to the Smart Campus Network Monitoring System.</p>
+
+        <p class="monitor-info" id="monitorInfo">
+            Monitoring information will appear here.
+        </p>
+
+        <button type="button" class="check-button" onclick="checkNow()">
+            Check Now
+        </button>
+    </div>
+
+    <h2 style="margin-bottom:15px;">Device Statistics</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Network Devices</h3>
+            <h2 id="totalDevices">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Online Devices</h3>
+            <h2 id="activeDevices" style="color:#16a34a;">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Offline Devices</h3>
+            <h2 id="offlineDevices" style="color:#dc2626;">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Average Response Time</h3>
+            <h2 id="averageResponse">-</h2>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom:15px;">Monitoring Summary</h2>
+
+    <div class="cards">
+        <div class="card">
+            <h3>Total Devices Monitored</h3>
+            <h2 id="totalChecks">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Online Devices</h3>
+            <h2 id="successfulChecks" style="color:#16a34a;">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Offline Devices</h3>
+            <h2 id="failedChecks" style="color:#dc2626;">0</h2>
+        </div>
+
+        <div class="card">
+            <h3>Average Response Time</h3>
+            <h2 id="lastMonitoringTime" style="font-size:17px;">-</h2>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Device Type Statistics</h2>
+        <p class="section-subtitle">
+            Number of devices in each network category.
+        </p>
+
+        <div class="cards" style="margin-bottom:0;">
+            <div class="card">
+                <h3>Routers</h3>
+                <h2 id="routerCount" style="color:#2563eb;">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Switches</h3>
+                <h2 id="switchCount" style="color:#0d9488;">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Firewalls</h3>
+                <h2 id="firewallCount" style="color:#9333ea;">0</h2>
+            </div>
+
+            <div class="card">
+                <h3>Access Points</h3>
+                <h2 id="accessPointCount" style="color:#ea580c;">0</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Network Status Distribution</h3>
+            <p class="chart-description">
+                Comparison of online and offline devices.
+            </p>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Online Devices</span>
+                    <span id="onlineChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill online-fill" id="onlineBar"></div>
+                </div>
+            </div>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Offline Devices</span>
+                    <span id="offlineChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill offline-fill" id="offlineBar"></div>
+                </div>
+            </div>
+
+            <p class="chart-empty" id="statusChartMessage">
+                No device data available.
+            </p>
+        </div>
+
+        <div class="chart-card">
+            <h3>Device Type Distribution</h3>
+            <p class="chart-description">
+                Comparison of routers, switches and other devices.
+            </p>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Routers</span>
+                    <span id="routerChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill router-fill" id="routerBar"></div>
+                </div>
+            </div>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Switches</span>
+                    <span id="switchChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill switch-fill" id="switchBar"></div>
+                </div>
+            </div>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Firewalls</span>
+                    <span id="firewallChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill firewall-fill" id="firewallBar"></div>
+                </div>
+            </div>
+
+            <div class="bar-item">
+                <div class="bar-heading">
+                    <span>Access Points</span>
+                    <span id="accessPointChartCount">0</span>
+                </div>
+                <div class="bar-background">
+                    <div class="bar-fill ap-fill" id="accessPointBar"></div>
+                </div>
+            </div>
+
+            <p class="chart-empty" id="typeChartMessage">
+                No device data available.
+            </p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Add New Network Device</h2>
+
+        <form id="deviceForm">
+            <div class="device-form">
+                <div class="form-group">
+                    <label for="deviceId">Device ID</label>
+                    <input type="number" id="deviceId" required min="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="deviceName">Device Name</label>
+                    <input type="text" id="deviceName"
+                           placeholder="Example: Computer Lab Router" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ipAddress">IP Address</label>
+                    <input type="text" id="ipAddress"
+                           placeholder="Example: 192.168.1.4" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="deviceType">Device Type</label>
+                    <select id="deviceType" required>
+                        <option value="">Select Device Type</option>
+                        <option value="Router">Router</option>
+                        <option value="Switch">Switch</option>
+                        <option value="Firewall">Firewall</option>
+                        <option value="Access Point">Access Point</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="deviceStatus">Initial Device Status</label>
+                    <select id="deviceStatus" required>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="add-button">Add Device</button>
+        </form>
+
+        <p id="message"></p>
+    </div>
+
+    <div class="section">
+        <h2>Search and Filter Devices</h2>
+
+        <div class="filters">
+            <input type="text" id="searchInput" class="filter-control"
+                   placeholder="Search by device name or IP address">
+
+            <select id="typeFilter" class="filter-control">
+                <option value="">All Device Types</option>
+                <option value="Router">Router</option>
+                <option value="Switch">Switch</option>
+                <option value="Firewall">Firewall</option>
+                <option value="Access Point">Access Point</option>
+            </select>
+
+            <select id="statusFilter" class="filter-control">
+                <option value="">All Statuses</option>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+            </select>
+
+            <button type="button" class="clear-button" onclick="clearFilters()">
+                Clear Filters
+            </button>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Network Device Monitoring Results</h2>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Device ID</th>
+                        <th>Device Name</th>
+                        <th>IP Address</th>
+                        <th>Device Type</th>
+                        <th>Status</th>
+                        <th>Response Time</th>
+                        <th>Last Checked</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="deviceTable"></tbody>
+            </table>
+        </div>
+
+        <p id="noDevices" style="display:none; margin-top:15px;">
+            No devices found.
+        </p>
+    </div>
+
+    <!-- NEW: Alarm History -->
+
+    <div class="section">
+        <h2>Alarm History</h2>
+        <p class="section-subtitle">
+            Network alarms generated when a device changes its status.
+        </p>
+
+        <p class="alarm-info" id="alarmInfo">
+            Loading alarm history...
+        </p>
+
+        <div class="table-container">
+            <table class="alarm-table">
+                <thead>
+                    <tr>
+                        <th>Alarm ID</th>
+                        <th>Device Name</th>
+                        <th>IP Address</th>
+                        <th>Alarm Message</th>
+                        <th>Severity</th>
+                        <th>Alarm Time</th>
+                    </tr>
+                </thead>
+                <tbody id="alarmTable"></tbody>
+            </table>
+        </div>
+
+        <p id="noAlarms" class="alarm-empty" style="display:none;">
+            No alarms recorded yet.
+        </p>
+    </div>
+
+</div>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h2>Edit Network Device</h2>
+
+        <form id="editForm">
+            <input type="hidden" id="editId">
+
+            <div class="device-form">
+                <div class="form-group">
+                    <label for="editName">Device Name</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editIp">IP Address</label>
+                    <input type="text" id="editIp" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editType">Device Type</label>
+                    <select id="editType" required>
+                        <option value="Router">Router</option>
+                        <option value="Switch">Switch</option>
+                        <option value="Firewall">Firewall</option>
+                        <option value="Access Point">Access Point</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editStatus">Device Status</label>
+                    <select id="editStatus" required>
+                        <option value="Online">Online</option>
+                        <option value="Offline">Offline</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="edit-button">Save Changes</button>
+                <button type="button" class="close-button"
+                        onclick="closeModal('editModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="detailsModal" class="modal">
+    <div class="modal-content">
+        <h2>Device Details</h2>
+        <div id="detailsContent"></div>
+
+        <div class="modal-actions">
+            <button type="button" class="close-button"
+                    onclick="closeModal('detailsModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let allDevices = [];
+
+    function showMessage(text, color) {
+        const message = document.getElementById('message');
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+    // Load devices
+
+    async function loadDevices() {
+        try {
+            const response = await fetch('/api/monitoring/status');
+
+            if (!response.ok) {
+                throw new Error('Unable to load devices');
+            }
+
+            allDevices = await response.json();
+
+            updateDashboardCounts();
+            updateDeviceTypeStatistics();
+            updateCharts();
+            renderDevices();
+
+            document.getElementById('monitorInfo').textContent =
+                'Dashboard refreshed: ' + new Date().toLocaleTimeString();
+
+            await loadMonitoringSummary();
+        } catch (error) {
+            console.error('Device loading error:', error);
+            showMessage('Unable to load devices.', 'red');
+        }
+    }
+
+    // Load monitoring summary using actual backend response fields
+
+    async function loadMonitoringSummary() {
+        try {
+            const response = await fetch('/api/monitoring/summary');
+
+            if (!response.ok) {
+                throw new Error('Unable to load monitoring summary');
+            }
+
+            const summary = await response.json();
+
+            document.getElementById('totalChecks').textContent =
+                summary.totalDevices ?? 0;
+
+            document.getElementById('successfulChecks').textContent =
+                summary.onlineDevices ?? 0;
+
+            document.getElementById('failedChecks').textContent =
+                summary.offlineDevices ?? 0;
+
+            document.getElementById('lastMonitoringTime').textContent =
+                summary.averageResponseTime != null
+                    ? Number(summary.averageResponseTime).toFixed(2) + ' ms'
+                    : '-';
+
+        } catch (error) {
+            console.error('Monitoring summary error:', error);
+        }
+    }
+
+    function updateDashboardCounts() {
+        let active = 0;
+        let offline = 0;
+        let responseTotal = 0;
+        let responseCount = 0;
+
+        allDevices.forEach(device => {
+            if ((device.status || '').toLowerCase() === 'online') {
+                active++;
+            } else if ((device.status || '').toLowerCase() === 'offline') {
+                offline++;
+            }
+
+            if (device.responseTime >= 0 &&
+                (device.status || '').toLowerCase() === 'online') {
+                responseTotal += device.responseTime;
+                responseCount++;
+            }
+        });
+
+        document.getElementById('totalDevices').textContent = allDevices.length;
+        document.getElementById('activeDevices').textContent = active;
+        document.getElementById('offlineDevices').textContent = offline;
+
+        document.getElementById('averageResponse').textContent =
+            responseCount > 0
+                ? (responseTotal / responseCount).toFixed(2) + ' ms'
+                : '-';
+    }
+
+    function updateDeviceTypeStatistics() {
+        let routers = 0;
+        let switches = 0;
+        let firewalls = 0;
+        let accessPoints = 0;
+
+        allDevices.forEach(device => {
+            const type = (device.deviceType || '').toLowerCase();
+
+            if (type === 'router') routers++;
+            else if (type === 'switch') switches++;
+            else if (type === 'firewall') firewalls++;
+            else if (type === 'access point') accessPoints++;
+        });
+
+        document.getElementById('routerCount').textContent = routers;
+        document.getElementById('switchCount').textContent = switches;
+        document.getElementById('firewallCount').textContent = firewalls;
+        document.getElementById('accessPointCount').textContent = accessPoints;
+    }
+
+    function updateCharts() {
+        let online = 0;
+        let offline = 0;
+        let routers = 0;
+        let switches = 0;
+        let firewalls = 0;
+        let accessPoints = 0;
+
+        allDevices.forEach(device => {
+            if ((device.status || '').toLowerCase() === 'online') online++;
+            else if ((device.status || '').toLowerCase() === 'offline') offline++;
+
+            const type = (device.deviceType || '').toLowerCase();
+
+            if (type === 'router') routers++;
+            else if (type === 'switch') switches++;
+            else if (type === 'firewall') firewalls++;
+            else if (type === 'access point') accessPoints++;
+        });
+
+        const total = allDevices.length;
+
+        function setBar(barId, count, maximum) {
+            const percentage = maximum > 0 ? (count / maximum) * 100 : 0;
+            document.getElementById(barId).style.width = percentage + '%';
+        }
+
+        document.getElementById('onlineChartCount').textContent = online;
+        document.getElementById('offlineChartCount').textContent = offline;
+
+        setBar('onlineBar', online, total);
+        setBar('offlineBar', offline, total);
+
+        document.getElementById('statusChartMessage').style.display =
+            total === 0 ? 'block' : 'none';
+
+        document.getElementById('routerChartCount').textContent = routers;
+        document.getElementById('switchChartCount').textContent = switches;
+        document.getElementById('firewallChartCount').textContent = firewalls;
+        document.getElementById('accessPointChartCount').textContent = accessPoints;
+
+        setBar('routerBar', routers, total);
+        setBar('switchBar', switches, total);
+        setBar('firewallBar', firewalls, total);
+        setBar('accessPointBar', accessPoints, total);
+
+        document.getElementById('typeChartMessage').style.display =
+            total === 0 ? 'block' : 'none';
+    }
+
+    function renderDevices() {
+        const keyword = document.getElementById('searchInput')
+            .value.trim().toLowerCase();
+
+        const selectedType = document.getElementById('typeFilter').value;
+        const selectedStatus = document.getElementById('statusFilter').value;
+
+        const filteredDevices = allDevices.filter(device => {
+            const name = (device.deviceName || '').toLowerCase();
+            const ip = (device.ipAddress || '').toLowerCase();
+
+            const matchesSearch = name.includes(keyword) || ip.includes(keyword);
+            const matchesType = !selectedType || device.deviceType === selectedType;
+            const matchesStatus = !selectedStatus || device.status === selectedStatus;
+
+            return matchesSearch && matchesType && matchesStatus;
+        });
+
+        const table = document.getElementById('deviceTable');
+        table.innerHTML = '';
+
+        document.getElementById('noDevices').style.display =
+            filteredDevices.length === 0 ? 'block' : 'none';
+
+        filteredDevices.forEach(device => {
+            const row = document.createElement('tr');
+
+            const values = [
+                device.id,
+                device.deviceName,
+                device.ipAddress,
+                device.deviceType
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement('td');
+                cell.textContent = value ?? '';
+                row.appendChild(cell);
+            });
+
+            const statusCell = document.createElement('td');
+            statusCell.textContent = device.status || '';
+            statusCell.className =
+                (device.status || '').toLowerCase() === 'online'
+                    ? 'online' : 'offline';
+
+            const responseCell = document.createElement('td');
+            responseCell.textContent =
+                device.responseTime >= 0 ? device.responseTime + ' ms' : 'N/A';
+
+            const checkedCell = document.createElement('td');
+            checkedCell.textContent = device.lastChecked || 'Not checked yet';
+
+            const actionCell = document.createElement('td');
+
+            const detailsButton = document.createElement('button');
+            detailsButton.textContent = 'Details';
+            detailsButton.className = 'details-button';
+            detailsButton.addEventListener('click', () => viewDeviceDetails(device.id));
+
+            const editButton = document.createElement('button');
+            editButton.textContent = 'Edit';
+            editButton.className = 'edit-button';
+            editButton.addEventListener('click', () => openEditModal(device));
+
+            const deleteButton = document.createElement('button');
+            deleteButton.textContent = 'Delete';
+            deleteButton.className = 'delete-button';
+            deleteButton.addEventListener('click', () => deleteDevice(device.id));
+
+            actionCell.append(detailsButton, editButton, deleteButton);
+            row.append(statusCell, responseCell, checkedCell, actionCell);
+            table.appendChild(row);
+        });
+    }
+
+    // NEW: Load and display actual alarm records
+
+    async function loadAlarms() {
+        const table = document.getElementById('alarmTable');
+        const noAlarms = document.getElementById('noAlarms');
+        const alarmInfo = document.getElementById('alarmInfo');
+
+        try {
+            const response = await fetch('/api/alarms');
+
+            if (!response.ok) {
+                throw new Error('Unable to load alarms');
+            }
+
+            const alarms = await response.json();
+
+            table.innerHTML = '';
+
+            if (!Array.isArray(alarms) || alarms.length === 0) {
+                noAlarms.style.display = 'block';
+                alarmInfo.textContent = 'Total alarms: 0';
+                return;
+            }
+
+            noAlarms.style.display = 'none';
+
+            // Display newest alarms first
+            alarms.sort((a, b) => {
+                return new Date(b.alarmTime || 0) - new Date(a.alarmTime || 0);
+            });
+
+            alarmInfo.textContent = 'Total alarms recorded: ' + alarms.length;
+
+            alarms.forEach(alarm => {
+                const row = document.createElement('tr');
+
+                const values = [
+                    alarm.id,
+                    alarm.deviceName,
+                    alarm.ipAddress,
+                    alarm.message
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value ?? '';
+                    row.appendChild(cell);
+                });
+
+                const severityCell = document.createElement('td');
+                const severityBadge = document.createElement('span');
+                severityBadge.className =
+                    'severity ' +
+                    ((alarm.severity || '').toUpperCase() === 'MAJOR'
+                        ? 'severity-major' : 'severity-recovery');
+
+                severityBadge.textContent = alarm.severity || 'UNKNOWN';
+                severityCell.appendChild(severityBadge);
+
+                const timeCell = document.createElement('td');
+                timeCell.textContent = alarm.alarmTime
+                    ? String(alarm.alarmTime).replace('T', ' ')
+                    : 'Not available';
+
+                row.append(severityCell, timeCell);
+                table.appendChild(row);
+            });
+
+        } catch (error) {
+            console.error('Alarm loading error:', error);
+            alarmInfo.textContent = 'Unable to load alarm history.';
+            noAlarms.style.display = 'none';
+        }
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderDevices);
+    document.getElementById('typeFilter').addEventListener('change', renderDevices);
+    document.getElementById('statusFilter').addEventListener('change', renderDevices);
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('typeFilter').value = '';
+        document.getElementById('statusFilter').value = '';
+        renderDevices();
+    }
+
+    document.getElementById('deviceForm').addEventListener('submit',
+        async function(event) {
+            event.preventDefault();
+
+            const device = {
+                id: Number(document.getElementById('deviceId').value),
+                deviceName: document.getElementById('deviceName').value,
+                ipAddress: document.getElementById('ipAddress').value,
+                deviceType: document.getElementById('deviceType').value,
+                status: document.getElementById('deviceStatus').value
+            };
+
+            try {
+                const response = await fetch('/api/devices', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(device)
+                });
+
+                const result = await response.text();
+
+                if (response.ok && result === 'Device added successfully!') {
+                    showMessage(result, 'green');
+                    document.getElementById('deviceForm').reset();
+                    await loadDevices();
+                } else {
+                    showMessage(result, 'red');
+                }
+            } catch (error) {
+                showMessage('Unable to add device.', 'red');
+            }
+        }
+    );
+
+    function openEditModal(device) {
+        document.getElementById('editId').value = device.id;
+        document.getElementById('editName').value = device.deviceName;
+        document.getElementById('editIp').value = device.ipAddress;
+        document.getElementById('editType').value = device.deviceType;
+        document.getElementById('editStatus').value = device.status;
+        document.getElementById('editModal').style.display = 'flex';
+    }
+
+    document.getElementById('editForm').addEventListener('submit',
+        async function(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('editId').value;
+
+            const updatedDevice = {
+                id: Number(id),
+                deviceName: document.getElementById('editName').value,
+                ipAddress: document.getElementById('editIp').value,
+                deviceType: document.getElementById('editType').value,
+                status: document.getElementById('editStatus').value
+            };
+
+            try {
+                const response = await fetch('/api/devices/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedDevice)
+                });
+
+                const result = await response.text();
+
+                if (response.ok && result === 'Device updated successfully!') {
+                    closeModal('editModal');
+                    showMessage(result, 'green');
+                    await loadDevices();
+                } else {
+                    showMessage(result, 'red');
+                }
+            } catch (error) {
+                showMessage('Unable to update device.', 'red');
+            }
+        }
+    );
+
+    async function viewDeviceDetails(id) {
+        try {
+            const response = await fetch('/api/devices/' + id);
+
+            if (!response.ok) {
+                throw new Error('Unable to get device details');
+            }
+
+            const device = await response.json();
+            const content = document.getElementById('detailsContent');
+            content.innerHTML = '';
+
+            const details = [
+                ['Device ID', device.id],
+                ['Device Name', device.deviceName],
+                ['IP Address', device.ipAddress],
+                ['Device Type', device.deviceType],
+                ['Status', device.status],
+                ['Response Time', device.responseTime >= 0
+                    ? device.responseTime + ' ms' : 'N/A'],
+                ['Last Checked', device.lastChecked || 'Not checked yet']
+            ];
+
+            details.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'detail-item';
+
+                const label = document.createElement('strong');
+                label.textContent = item[0] + ':';
+
+                const value = document.createElement('span');
+                value.textContent = item[1] ?? '';
+
+                div.append(label, value);
+                content.appendChild(div);
+            });
+
+            document.getElementById('detailsModal').style.display = 'flex';
+        } catch (error) {
+            showMessage('Unable to get device details.', 'red');
+        }
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    async function deleteDevice(id) {
+        if (!confirm('Are you sure you want to delete this device?')) {
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/devices/' + id, {
+                method: 'DELETE'
+            });
+
+            const result = await response.text();
+
+            if (response.ok && result === 'Device deleted successfully!') {
+                showMessage(result, 'green');
+                await loadDevices();
+            } else {
+                showMessage(result, 'red');
+            }
+        } catch (error) {
+            showMessage('Unable to delete device.', 'red');
+        }
+    }
+
+    async function checkNow() {
+        const button = document.querySelector('.check-button');
+        button.disabled = true;
+        button.textContent = 'Checking...';
+
+        try {
+            const response = await fetch('/api/monitoring/check', {
+                method: 'POST'
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result);
+            }
+
+            showMessage(result, 'green');
+
+            await loadDevices();
+            await loadAlarms();
+
+        } catch (error) {
+            showMessage('Unable to check network devices.', 'red');
+        } finally {
+            button.disabled = false;
+            button.textContent = 'Check Now';
+        }
+    }
+
+    // Initial dashboard loading
+
+    loadDevices();
+    loadAlarms();
+
+    // Refresh devices and alarm history every 5 seconds
+
+    setInterval(() => {
+        loadDevices();
+        loadAlarms();
+    }, 5000);
+
+</script>
+
+</body>
+</html>
